@@ -18,7 +18,9 @@ A small Prometheus exporter that fetches ZFS pool used and free space from the T
 
 ## Build and run
 
-All Docker build files live in **`truenas-zfs-exporter/`**.
+A pre-built image is available on Docker Hub: **`artandmath/truenas-zfs-exporter`**. Use that in the YAML (step 3) to skip building.
+
+To build yourself, all Docker build files live in **`truenas-zfs-exporter/`**.
 
 ### 1. Build the image
 
@@ -29,7 +31,7 @@ cd truenas-zfs-exporter
 docker build -t truenas-zfs-exporter:latest .
 ```
 
-### 2. Push to Docker Hub (optional)
+### 2. Push to Docker Hub
 
 One-time: log in with your Docker Hub username and password (or [Personal Access Token](https://hub.docker.com/settings/security)):
 
@@ -44,13 +46,11 @@ docker tag truenas-zfs-exporter:latest YOUR_DOCKERHUB_USER/truenas-zfs-exporter:
 docker push YOUR_DOCKERHUB_USER/truenas-zfs-exporter:latest
 ```
 
-TrueNAS can then pull the image; no need to copy a tar file.
-
 ### 3. Install on TrueNAS
 
 1. In TrueNAS: **Apps** → **Discover** → **Install via YAML** (or **Custom App** → YAML editor).
 2. Paste the contents of **`truenas-zfs-exporter/truenas-app.yaml`**.
-3. Edit the YAML: set your Docker Hub image and `TRUENAS_API_KEY`.
+3. Edit the YAML: set the image to `artandmath/truenas-zfs-exporter` (or your own if you built and pushed) and set `TRUENAS_API_KEY`.
 4. Deploy.
 
 ### 4. Verify metrics
@@ -87,16 +87,6 @@ Replace `<TRUENAS_IP>` with the TrueNAS host's IP (or hostname). Reload Promethe
 
 ---
 
-## Alternative: transfer via tar (no registry)
-
-If you don't use Docker Hub:
-
-1. On your machine: `cd truenas-zfs-exporter`, then `docker build -t truenas-zfs-exporter:latest .` and `docker save truenas-zfs-exporter:latest -o truenas-zfs-exporter.tar`.
-2. Copy the tar to the TrueNAS host.
-3. On TrueNAS: `docker load -i /path/to/truenas-zfs-exporter.tar`. Then use **Install via YAML** as in step 3 above, but set the image to the locally loaded image (e.g. `truenas-zfs-exporter:latest`) instead of a Docker Hub URL.
-
----
-
 ## Environment variables
 
 | Variable             | Default             | Description                                      |
@@ -105,18 +95,3 @@ If you don't use Docker Hub:
 | TRUENAS_API_KEY      | (none)             | **Required.** Bearer token from System Settings → API Keys. |
 | TRUENAS_VERIFY_SSL   | `true`             | Set to `false` for self-signed certs (common for localhost). |
 | EXPORTER_PORT        | `9109`             | Port the exporter listens on.                    |
-
----
-
-## Updating after code changes
-
-1. Rebuild: `cd truenas-zfs-exporter && docker build -t truenas-zfs-exporter:latest .`
-2. Retag and push (if using a registry), then on TrueNAS pull and restart the container (or redeploy the app).
-
----
-
-## Notes
-
-- The exporter uses `signal.pause()` so the process stays running and the container doesn't exit after start.
-- With `--network host` or `network_mode: host`, don't use `ports:`; the process binds to `EXPORTER_PORT` on the host.
-- Do not commit your API key; set it in the UI or at runtime.
