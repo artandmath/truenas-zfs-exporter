@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Docker
+*.tar
+.env
+.env.local
+
+# Editor / OS
+.DS_Store
+*.swp
+*.swo

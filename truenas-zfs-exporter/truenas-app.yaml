@@ -1,0 +1,18 @@
+# TrueNAS ZFS Exporter - paste this into Apps → Discover → Install via YAML
+# Replace YOUR_DOCKERHUB_USER with your Docker Hub username.
+# Set TRUENAS_API_KEY to your TrueNAS API key (or add it in the UI after install).
+
+# network_mode: host required so 127.0.0.1 reaches the TrueNAS API on the host.
+# With host network, the exporter listens on host port 9109 (EXPORTER_PORT).
+
+services:
+  truenas-zfs-exporter:
+    image: YOUR_DOCKERHUB_USER/truenas-zfs-exporter:latest
+    container_name: truenas-zfs-exporter
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      - TRUENAS_API_URL=https://127.0.0.1
+      - TRUENAS_API_KEY=your-api-key-here
+      - TRUENAS_VERIFY_SSL=false
+      - EXPORTER_PORT=9109
