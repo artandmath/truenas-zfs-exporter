@@ -46,36 +46,7 @@ docker push YOUR_DOCKERHUB_USER/truenas-zfs-exporter:latest
 
 TrueNAS can then pull the image; no need to copy a tar file.
 
-### 3. Run on TrueNAS
-
-#### Option A: Docker on the TrueNAS host
-
-Pull and run (replace `YOUR_DOCKERHUB_USER` and set your API key):
-
-```bash
-docker pull YOUR_DOCKERHUB_USER/truenas-zfs-exporter:latest
-
-docker run -d \
-  --name truenas-zfs-exporter \
-  --network host \
-  -e TRUENAS_API_URL="https://127.0.0.1" \
-  -e TRUENAS_API_KEY="your-api-key-here" \
-  -e TRUENAS_VERIFY_SSL="false" \
-  -e EXPORTER_PORT=9109 \
-  --restart unless-stopped \
-  YOUR_DOCKERHUB_USER/truenas-zfs-exporter:latest
-```
-
-`--network host` is required so the container can reach the TrueNAS API at `127.0.0.1`.
-
-**View logs:**
-
-```bash
-docker logs truenas-zfs-exporter --tail 100
-docker logs -f truenas-zfs-exporter
-```
-
-#### Option B: TrueNAS Apps (Install via YAML)
+### 3. Install on TrueNAS
 
 1. In TrueNAS: **Apps** → **Discover** → **Install via YAML** (or **Custom App** → YAML editor).
 2. Paste the contents of **`truenas-zfs-exporter/truenas-app.yaml`**.
@@ -112,17 +83,17 @@ scrape_configs:
       - targets: ['<TRUENAS_IP>:9109']
 ```
 
-Replace `<TRUENAS_IP>` with the TrueNAS host’s IP (or hostname). Reload Prometheus.
+Replace `<TRUENAS_IP>` with the TrueNAS host's IP (or hostname). Reload Prometheus.
 
 ---
 
 ## Alternative: transfer via tar (no registry)
 
-If you don’t use Docker Hub:
+If you don't use Docker Hub:
 
 1. On your machine: `cd truenas-zfs-exporter`, then `docker build -t truenas-zfs-exporter:latest .` and `docker save truenas-zfs-exporter:latest -o truenas-zfs-exporter.tar`.
 2. Copy the tar to the TrueNAS host.
-3. On TrueNAS: `docker load -i /path/to/truenas-zfs-exporter.tar`, then run the same `docker run` as above (without `docker pull`).
+3. On TrueNAS: `docker load -i /path/to/truenas-zfs-exporter.tar`. Then use **Install via YAML** as in step 3 above, but set the image to the locally loaded image (e.g. `truenas-zfs-exporter:latest`) instead of a Docker Hub URL.
 
 ---
 
@@ -146,6 +117,6 @@ If you don’t use Docker Hub:
 
 ## Notes
 
-- The exporter uses `signal.pause()` so the process stays running and the container doesn’t exit after start.
-- With `--network host` or `network_mode: host`, don’t use `ports:`; the process binds to `EXPORTER_PORT` on the host.
+- The exporter uses `signal.pause()` so the process stays running and the container doesn't exit after start.
+- With `--network host` or `network_mode: host`, don't use `ports:`; the process binds to `EXPORTER_PORT` on the host.
 - Do not commit your API key; set it in the UI or at runtime.
